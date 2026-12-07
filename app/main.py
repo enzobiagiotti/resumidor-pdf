@@ -15,7 +15,7 @@ from app.documento import (
     ler_pdf,
     ler_pptx,
 )
-from app.llm import summarize_document
+from app.llm import SemConteudo, summarize_document
 
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_CHARS = 100_000  # limite de texto enviado ao Gemini
@@ -75,6 +75,11 @@ async def summarize(request: Request, file: UploadFile):
 
     try:
         resumo = await summarize_document(documento)
+    except SemConteudo:
+        raise HTTPException(
+            status_code=422,
+            detail="Não encontrei conteúdo legível nesse arquivo, nem nas imagens.",
+        )
     except gemini_errors.APIError as erro:
         if erro.code == 429:
             raise HTTPException(

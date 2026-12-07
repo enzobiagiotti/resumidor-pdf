@@ -20,17 +20,17 @@ API que recebe um PDF ou uma apresentação do PowerPoint e devolve um resumo co
 
 ## Stack
 
-| Parte | Tecnologia |
-| --- | --- |
-| Backend | Python 3.13, FastAPI |
-| Leitura de arquivos | pypdf, python-pptx |
-| IA | Google Gemini (`google-genai`), com entrada de texto, PDF e imagem |
-| Limite de requisições | slowapi |
-| Configuração | pydantic-settings (`.env`) |
-| Front | HTML, CSS e JavaScript puro |
-| Testes | pytest |
-| Dependências | uv |
-| Deploy | Render |
+| Parte                 | Tecnologia                                                         |
+| --------------------- | ------------------------------------------------------------------ |
+| Backend               | Python 3.13, FastAPI                                               |
+| Leitura de arquivos   | pypdf, python-pptx                                                 |
+| IA                    | Google Gemini (`google-genai`), com entrada de texto, PDF e imagem |
+| Limite de requisições | slowapi                                                            |
+| Configuração          | pydantic-settings (`.env`)                                         |
+| Front                 | HTML, CSS e JavaScript puro                                        |
+| Testes                | pytest                                                             |
+| Dependências          | uv                                                                 |
+| Deploy                | Render                                                             |
 
 ## Decisões de projeto
 
@@ -44,6 +44,7 @@ API que recebe um PDF ou uma apresentação do PowerPoint e devolve um resumo co
 - **Proteção contra XSS.** O front insere o resumo com `textContent`, nunca com `innerHTML`, porque o texto vem de um arquivo enviado por qualquer pessoa.
 - **Chave fora do código.** A chave da API fica em variável de ambiente e o `.env` está no `.gitignore`.
 - **Provedor de IA desacoplado.** A leitura dos arquivos (`documento.py`) não sabe nada do Gemini, e toda a comunicação com o modelo fica em `llm.py`. Trocar de provedor muda só esse arquivo.
+- **Resposta combinada para "sem conteúdo".** Quando o arquivo não tem nada legível, o prompt pede que o Gemini responda só `SEM_CONTEUDO`. O código compara com essa palavra exata e devolve o erro 422, em vez de mostrar um resumo dizendo que não há nada para resumir.
 
 ## Rodando localmente
 
@@ -75,7 +76,7 @@ Abra `http://127.0.0.1:8000` para usar a página ou `http://127.0.0.1:8000/docs`
 uv run pytest -v
 ```
 
-Os testes trocam a chamada ao Gemini por uma função falsa (mock), então rodam sem internet e sem gastar cota. São 16 testes: PDF válido e escaneado, PowerPoint com texto, imagens e anotações, os tipos de arquivo inválido, os limites de tamanho e de requisições, o tratamento da cota esgotada e a página inicial.
+Os testes trocam a chamada ao Gemini por uma função falsa (mock), então rodam sem internet e sem gastar cota. São 20 testes: PDF válido e escaneado, PowerPoint com texto, imagens e anotações, os tipos de arquivo inválido, os limites de tamanho e de requisições, o tratamento da cota esgotada e a página inicial.
 
 ## Estrutura
 

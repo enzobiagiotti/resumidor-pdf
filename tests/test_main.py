@@ -84,6 +84,20 @@ def test_pdf_escaneado_vai_para_o_gemini_ler_as_imagens(gemini_falso):
     assert len(gemini_falso) == 1
 
 
+def test_avisa_quando_o_gemini_nao_encontra_conteudo(monkeypatch):
+    from app.llm import SemConteudo
+
+    async def gemini_sem_conteudo(documento) -> str:
+        raise SemConteudo
+
+    monkeypatch.setattr(main, "summarize_document", gemini_sem_conteudo)
+
+    resposta = enviar(pdf_em_branco())
+
+    assert resposta.status_code == 422
+    assert "conteúdo legível" in resposta.json()["detail"]
+
+
 def test_rejeita_pdf_com_paginas_demais(gemini_falso):
     resposta = enviar(pdf_em_branco(paginas=51))
 
