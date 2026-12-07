@@ -4,7 +4,9 @@ API que recebe um PDF e devolve um resumo com os pontos principais, gerado com I
 
 **Demo:** _https://resumidor-pdf.onrender.com_
 
-![Demonstração](docs/demo.gif)
+**Demo:** https://resumidor-pdf.onrender.com
+
+> Roda no plano gratuito do Render: o primeiro acesso depois de um tempo parado pode levar até um minuto.
 
 ## Como funciona
 
