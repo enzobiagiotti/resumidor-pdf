@@ -91,3 +91,29 @@ def test_pagina_inicial_carrega():
 
     assert resposta.status_code == 200
     assert "Resumidor de PDF" in resposta.text
+
+
+def test_avisa_quando_a_cota_do_gemini_acaba(monkeypatch):
+    from google.genai import errors
+
+    async def gemini_sem_cota(texto: str) -> str:
+        raise errors.ClientError(429, {"error": {"message": "quota"}})
+
+    monkeypatch.setattr(main, "summarize_text", gemini_sem_cota)
+    pdf = (FIXTURES / "apostila-apis-rest.pdf").read_bytes()
+
+    resposta = enviar(pdf)
+
+    assert resposta.status_code == 503
+    assert "Muita gente" in resposta.json()["detail"]
+
+
+def test_bloqueia_depois_do_limite_por_minuto(gemini_falso):
+    main.limiter.enabled = True
+    main.limiter.reset()
+    pdf = (FIXTURES / "apostila-apis-rest.pdf").read_bytes()
+
+    respostas = [enviar(pdf).status_code for _ in range(6)]
+
+    assert respostas == [200, 200, 200, 200, 200, 429]
+    assert len(gemini_falso) == 5

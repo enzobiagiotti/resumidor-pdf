@@ -207,6 +207,14 @@
       to { left: 60%; }
     }
 
+    /* ---------- Aviso de privacidade ---------- */
+    .aviso {
+      margin: 20px 0 0;
+      max-width: 60ch;
+      color: var(--grafite-suave);
+      font-size: 14px;
+    }
+
     /* ---------- Erro ---------- */
     .erro {
       margin-top: 20px;
@@ -305,10 +313,15 @@
       <div class="acoes">
         <button type="submit" class="botao" id="botao">Resumir</button>
         <div class="carregando" id="carregando" hidden aria-live="polite">
-          <span>Lendo o seu PDF...</span>
+          <span id="carregando-texto">Lendo o seu PDF...</span>
           <div class="trilho"></div>
         </div>
       </div>
+
+      <p class="aviso">
+        O texto do PDF é enviado ao Google Gemini para gerar o resumo e pode ser usado pelo Google
+        para melhorar os modelos. Não envie documentos pessoais ou confidenciais.
+      </p>
     </form>
 
     <div class="erro" id="erro" role="alert" hidden></div>
@@ -375,9 +388,20 @@
       erro.hidden = false;
     }
 
+    // O plano gratuito do Render "dorma" o servidor; o primeiro pedido pode demorar
+    const carregandoTexto = document.getElementById("carregando-texto");
+    let avisoDemora = null;
+
     function carregar(ativo) {
       botao.disabled = ativo;
       carregando.hidden = !ativo;
+      clearTimeout(avisoDemora);
+      carregandoTexto.textContent = "Lendo o seu PDF...";
+      if (ativo) {
+        avisoDemora = setTimeout(() => {
+          carregandoTexto.textContent = "O servidor está acordando. Na primeira vez isso leva até um minuto.";
+        }, 8000);
+      }
     }
 
     // ---------- Separar a frase principal dos tópicos ----------
