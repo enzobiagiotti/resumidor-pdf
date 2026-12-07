@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resumidor de PDF</title>
+  <title>Resumidor de PDF e slides</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     /* ---------- Cores: folha, pauta, grafite, caneta azul, marca-texto, margem ---------- */
     :root {
@@ -46,9 +43,7 @@
       }
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -151,14 +146,8 @@
       transition: background-color 0.15s;
     }
 
-    .botao:hover {
-      background: var(--caneta-hover);
-    }
-
-    .botao:disabled {
-      opacity: 0.55;
-      cursor: wait;
-    }
+    .botao:hover { background: var(--caneta-hover); }
+    .botao:disabled { opacity: 0.55; cursor: wait; }
 
     .botao:focus-visible,
     .botao-secundario:focus-visible {
@@ -178,9 +167,7 @@
       cursor: pointer;
     }
 
-    .botao-secundario:hover {
-      border-color: var(--caneta);
-    }
+    .botao-secundario:hover { border-color: var(--caneta); }
 
     /* ---------- Carregando ---------- */
     .carregando {
@@ -216,13 +203,8 @@
     }
 
     @keyframes vai-e-volta {
-      from {
-        left: 0;
-      }
-
-      to {
-        left: 60%;
-      }
+      from { left: 0; }
+      to { left: 60%; }
     }
 
     /* ---------- Aviso de privacidade ---------- */
@@ -272,10 +254,12 @@
 
     /* O marca-texto: um gradiente que pinta só a faixa de baixo das letras */
     .marcado {
-      background-image: linear-gradient(transparent 55%,
-          var(--marca-texto) 55%,
-          var(--marca-texto) 92%,
-          transparent 92%);
+      background-image: linear-gradient(
+        transparent 55%,
+        var(--marca-texto) 55%,
+        var(--marca-texto) 92%,
+        transparent 92%
+      );
       background-repeat: no-repeat;
       background-size: 0% 100%;
       transition: background-size 0.8s ease-out;
@@ -283,9 +267,7 @@
       -webkit-box-decoration-break: clone;
     }
 
-    .marcado.ativo {
-      background-size: 100% 100%;
-    }
+    .marcado.ativo { background-size: 100% 100%; }
 
     .resumo-topicos {
       font-family: var(--serif);
@@ -295,79 +277,50 @@
       padding-left: 22px;
     }
 
-    .resumo-topicos li {
-      margin-bottom: 10px;
-    }
+    .resumo-topicos li { margin-bottom: 10px; }
+    .resumo-topicos li::marker { color: var(--caneta); }
 
-    .resumo-topicos li::marker {
-      color: var(--caneta);
-    }
-
-    [hidden] {
-      display: none !important;
-    }
+    [hidden] { display: none !important; }
 
     /* ---------- Quem prefere menos movimento ---------- */
     @media (prefers-reduced-motion: reduce) {
-      .trilho::after {
-        animation: none;
-        left: 30%;
-      }
-
-      .marcado {
-        transition: none;
-      }
+      .trilho::after { animation: none; left: 30%; }
+      .marcado { transition: none; }
     }
 
     /* ---------- Celular ---------- */
     @media (max-width: 520px) {
-      body {
-        padding-top: 40px;
-      }
-
-      h1 {
-        font-size: 32px;
-      }
-
-      .resumo {
-        padding-left: 18px;
-      }
-
-      .resumo-principal {
-        font-size: 20px;
-      }
-
-      .resumo-cabecalho {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+      body { padding-top: 40px; }
+      h1 { font-size: 32px; }
+      .resumo { padding-left: 18px; }
+      .resumo-principal { font-size: 20px; }
+      .resumo-cabecalho { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
-
 <body>
   <main>
     <h1>Resumidor de PDF</h1>
-    <p class="intro">Mande o material da aula e receba os pontos principais.</p>
+    <p class="intro">Mande o PDF ou os slides da aula e receba os pontos principais, inclusive o que está nas imagens.</p>
 
     <form id="form">
       <label class="drop" id="drop">
-        <input type="file" id="arquivo" accept="application/pdf,.pdf">
-        <span class="drop-titulo" id="drop-titulo">Arraste o PDF aqui</span>
+        <input type="file" id="arquivo" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pptx">
+        <span class="drop-titulo" id="drop-titulo">Arraste o PDF ou PowerPoint aqui</span>
         <span class="drop-dica" id="drop-dica">ou clique para escolher um arquivo</span>
       </label>
 
       <div class="acoes">
         <button type="submit" class="botao" id="botao">Resumir</button>
         <div class="carregando" id="carregando" hidden aria-live="polite">
-          <span id="carregando-texto">Lendo o seu PDF...</span>
+          <span id="carregando-texto">Lendo o seu arquivo...</span>
           <div class="trilho"></div>
         </div>
       </div>
 
       <p class="aviso">
-        O texto do PDF é enviado ao Google Gemini para gerar o resumo e pode ser usado pelo Google
-        para melhorar os modelos. Não envie documentos pessoais ou confidenciais.
+        O conteúdo do arquivo, incluindo as imagens, é enviado ao Google Gemini para gerar o resumo e
+        pode ser usado pelo Google para melhorar os modelos. Não envie documentos pessoais ou confidenciais.
       </p>
     </form>
 
@@ -404,14 +357,15 @@
     // ---------- Escolher arquivo (clique ou arrastar) ----------
     function escolherArquivo(arquivo) {
       if (!arquivo) return;
-      if (arquivo.type !== "application/pdf" && !arquivo.name.toLowerCase().endsWith(".pdf")) {
-        mostrarErro("Esse arquivo não é um PDF. Escolha um arquivo .pdf.");
+      const nome = arquivo.name.toLowerCase();
+      if (!nome.endsWith(".pdf") && !nome.endsWith(".pptx")) {
+        mostrarErro("Esse arquivo não é PDF nem PowerPoint. Escolha um arquivo .pdf ou .pptx.");
         return;
       }
       arquivoEscolhido = arquivo;
       erro.hidden = true;
       dropTitulo.textContent = arquivo.name;
-      dropDica.textContent = "Clique ou arraste outro PDF para trocar";
+      dropDica.textContent = "Clique ou arraste outro arquivo para trocar";
     }
 
     input.addEventListener("change", () => escolherArquivo(input.files[0]));
@@ -435,7 +389,7 @@
       erro.hidden = false;
     }
 
-    // O plano gratuito do Render "dorma" o servidor; o primeiro pedido pode demorar
+    // O plano gratuito do Render "dorme" o servidor; o primeiro pedido pode demorar
     const carregandoTexto = document.getElementById("carregando-texto");
     let avisoDemora = null;
 
@@ -443,7 +397,7 @@
       botao.disabled = ativo;
       carregando.hidden = !ativo;
       clearTimeout(avisoDemora);
-      carregandoTexto.textContent = "Lendo o seu PDF...";
+      carregandoTexto.textContent = "Lendo o seu arquivo...";
       if (ativo) {
         avisoDemora = setTimeout(() => {
           carregandoTexto.textContent = "O servidor está acordando. Na primeira vez isso leva até um minuto.";
@@ -480,7 +434,7 @@
       resumo.hidden = true;
 
       if (!arquivoEscolhido) {
-        mostrarErro("Escolha um PDF antes de resumir.");
+        mostrarErro("Escolha um PDF ou PowerPoint antes de resumir.");
         return;
       }
 
@@ -493,7 +447,7 @@
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-          mostrarErro(dados.detail || "Não foi possível resumir este PDF. Tente outro arquivo.");
+          mostrarErro(dados.detail || "Não foi possível resumir este arquivo. Tente outro.");
           return;
         }
 
@@ -518,5 +472,4 @@
     });
   </script>
 </body>
-
 </html>

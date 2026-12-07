@@ -3,16 +3,23 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from google.genai import errors as gemini_errors
-from pypdf.errors import PdfReadError
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from app.llm import summarize_text
-from app.pdf import extract_text
+from app.documento import (
+    PDF,
+    PPTX,
+    ArquivoGrandeDemais,
+    ArquivoInvalido,
+    ler_pdf,
+    ler_pptx,
+)
+from app.llm import summarize_document
 
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_CHARS = 100_000  # limite de texto enviado ao Gemini
+LEITORES = {PDF: ler_pdf, PPTX: ler_pptx}
 STATIC_DIR = Path(__file__).parent.parent / "static"
 
 limiter = Limiter(key_func=get_remote_address)
@@ -37,31 +44,37 @@ async def home():
 @app.post("/summarize")
 @limiter.limit("5/minute;20/day")
 async def summarize(request: Request, file: UploadFile):
-    if file.content_type != "application/pdf":
-        raise HTTPException(status_code=415, detail="Envie um arquivo PDF.")
+    tipo = _tipo_do_arquivo(file)
+    if tipo is None:
+        raise HTTPException(status_code=415, detail="Envie um arquivo PDF ou PowerPoint (.pptx).")
 
     file_bytes = await file.read()
     if len(file_bytes) > MAX_BYTES:
         raise HTTPException(
-            status_code=413, detail="O PDF passa de 10 MB. Envie um arquivo menor."
+            status_code=413, detail="O arquivo passa de 10 MB. Envie um arquivo menor."
         )
 
     try:
-        texto = extract_text(file_bytes)
-    except PdfReadError:
+        documento = LEITORES[tipo](file_bytes)
+    except ArquivoInvalido:
         raise HTTPException(
             status_code=400,
-            detail="Não consegui abrir esse PDF. Ele pode estar corrompido.",
+            detail="Não consegui abrir esse arquivo. Ele pode estar corrompido.",
+        )
+    except ArquivoGrandeDemais:
+        raise HTTPException(
+            status_code=413, detail="O PDF tem páginas demais. O limite é 50 páginas."
         )
 
-    if not texto.strip():
+    if documento.esta_vazio():
         raise HTTPException(
-            status_code=422,
-            detail="Não encontrei texto nesse PDF. Ele parece ser escaneado (só imagens).",
+            status_code=422, detail="Não encontrei texto nem imagens nesse arquivo."
         )
+
+    documento.texto = documento.texto[:MAX_CHARS]
 
     try:
-        resumo = await summarize_text(texto[:MAX_CHARS])
+        resumo = await summarize_document(documento)
     except gemini_errors.APIError as erro:
         if erro.code == 429:
             raise HTTPException(
@@ -74,3 +87,15 @@ async def summarize(request: Request, file: UploadFile):
         )
 
     return {"summary": resumo}
+
+
+def _tipo_do_arquivo(file: UploadFile) -> str | None:
+    """Descobre o tipo pelo content type e, se o navegador não informar, pela extensão."""
+    if file.content_type in LEITORES:
+        return file.content_type
+    nome = (file.filename or "").lower()
+    if nome.endswith(".pdf"):
+        return PDF
+    if nome.endswith(".pptx"):
+        return PPTX
+    return None

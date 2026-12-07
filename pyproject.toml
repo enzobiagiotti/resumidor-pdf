@@ -11,6 +11,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pypdf>=7.3.0",
     "python-multipart>=0.0.34",
+    "python-pptx>=1.0.2",
     "slowapi>=0.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
