@@ -2,7 +2,7 @@
 
 API que recebe um PDF e devolve um resumo com os pontos principais, gerado com IA. Feita para estudantes resumirem slides de aula, apostilas e artigos.
 
-**Demo:** _link do Render aqui_
+**Demo:** _https://resumidor-pdf.onrender.com_
 
 ![Demonstração](docs/demo.gif)
 
@@ -16,16 +16,16 @@ API que recebe um PDF e devolve um resumo com os pontos principais, gerado com I
 
 ## Stack
 
-| Parte | Tecnologia |
-| --- | --- |
-| Backend | Python 3.13, FastAPI |
-| Extração de texto | pypdf |
-| IA | Google Gemini (`google-genai`) |
-| Configuração | pydantic-settings (`.env`) |
-| Front | HTML, CSS e JavaScript puro |
-| Testes | pytest |
-| Dependências | uv |
-| Deploy | Render |
+| Parte             | Tecnologia                     |
+| ----------------- | ------------------------------ |
+| Backend           | Python 3.13, FastAPI           |
+| Extração de texto | pypdf                          |
+| IA                | Google Gemini (`google-genai`) |
+| Configuração      | pydantic-settings (`.env`)     |
+| Front             | HTML, CSS e JavaScript puro    |
+| Testes            | pytest                         |
+| Dependências      | uv                             |
+| Deploy            | Render                         |
 
 ## Decisões de projeto
 

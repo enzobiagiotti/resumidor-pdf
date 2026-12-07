@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Resumidor de PDF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <style>
     /* ---------- Cores: folha, pauta, grafite, caneta azul, marca-texto, margem ---------- */
     :root {
@@ -43,7 +46,9 @@
       }
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -146,8 +151,14 @@
       transition: background-color 0.15s;
     }
 
-    .botao:hover { background: var(--caneta-hover); }
-    .botao:disabled { opacity: 0.55; cursor: wait; }
+    .botao:hover {
+      background: var(--caneta-hover);
+    }
+
+    .botao:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
 
     .botao:focus-visible,
     .botao-secundario:focus-visible {
@@ -167,7 +178,9 @@
       cursor: pointer;
     }
 
-    .botao-secundario:hover { border-color: var(--caneta); }
+    .botao-secundario:hover {
+      border-color: var(--caneta);
+    }
 
     /* ---------- Carregando ---------- */
     .carregando {
@@ -203,8 +216,13 @@
     }
 
     @keyframes vai-e-volta {
-      from { left: 0; }
-      to { left: 60%; }
+      from {
+        left: 0;
+      }
+
+      to {
+        left: 60%;
+      }
     }
 
     /* ---------- Aviso de privacidade ---------- */
@@ -254,12 +272,10 @@
 
     /* O marca-texto: um gradiente que pinta só a faixa de baixo das letras */
     .marcado {
-      background-image: linear-gradient(
-        transparent 55%,
-        var(--marca-texto) 55%,
-        var(--marca-texto) 92%,
-        transparent 92%
-      );
+      background-image: linear-gradient(transparent 55%,
+          var(--marca-texto) 55%,
+          var(--marca-texto) 92%,
+          transparent 92%);
       background-repeat: no-repeat;
       background-size: 0% 100%;
       transition: background-size 0.8s ease-out;
@@ -267,7 +283,9 @@
       -webkit-box-decoration-break: clone;
     }
 
-    .marcado.ativo { background-size: 100% 100%; }
+    .marcado.ativo {
+      background-size: 100% 100%;
+    }
 
     .resumo-topicos {
       font-family: var(--serif);
@@ -277,27 +295,56 @@
       padding-left: 22px;
     }
 
-    .resumo-topicos li { margin-bottom: 10px; }
-    .resumo-topicos li::marker { color: var(--caneta); }
+    .resumo-topicos li {
+      margin-bottom: 10px;
+    }
 
-    [hidden] { display: none !important; }
+    .resumo-topicos li::marker {
+      color: var(--caneta);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
 
     /* ---------- Quem prefere menos movimento ---------- */
     @media (prefers-reduced-motion: reduce) {
-      .trilho::after { animation: none; left: 30%; }
-      .marcado { transition: none; }
+      .trilho::after {
+        animation: none;
+        left: 30%;
+      }
+
+      .marcado {
+        transition: none;
+      }
     }
 
     /* ---------- Celular ---------- */
     @media (max-width: 520px) {
-      body { padding-top: 40px; }
-      h1 { font-size: 32px; }
-      .resumo { padding-left: 18px; }
-      .resumo-principal { font-size: 20px; }
-      .resumo-cabecalho { flex-direction: column; align-items: flex-start; }
+      body {
+        padding-top: 40px;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .resumo {
+        padding-left: 18px;
+      }
+
+      .resumo-principal {
+        font-size: 20px;
+      }
+
+      .resumo-cabecalho {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
+
 <body>
   <main>
     <h1>Resumidor de PDF</h1>
@@ -430,6 +477,7 @@
     form.addEventListener("submit", async (evento) => {
       evento.preventDefault();
       erro.hidden = true;
+      resumo.hidden = true;
 
       if (!arquivoEscolhido) {
         mostrarErro("Escolha um PDF antes de resumir.");
@@ -470,4 +518,5 @@
     });
   </script>
 </body>
+
 </html>
