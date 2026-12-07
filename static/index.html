@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumidor de PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ---------- Cores: folha, pauta, grafite, caneta azul, marca-texto, margem ---------- */
+    :root {
+      --folha: #F7F8FA;
+      --papel: #FFFFFF;
+      --pauta: #DCE3EC;
+      --grafite: #22252B;
+      --grafite-suave: #5C6370;
+      --caneta: #1F3C88;
+      --caneta-hover: #172E69;
+      --marca-texto: #FFE45C;
+      --margem: #E46A6A;
+      --erro-fundo: #FCEDEA;
+      --erro-texto: #9A2B1F;
+
+      --serif: "Literata", Georgia, serif;
+      --sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Caderno à noite */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --folha: #1A1C20;
+        --papel: #22252B;
+        --pauta: #353A43;
+        --grafite: #E8EAEE;
+        --grafite-suave: #A3A9B4;
+        --caneta: #8FAEF5;
+        --caneta-hover: #B0C6F8;
+        --marca-texto: rgba(255, 228, 92, 0.35);
+        --margem: #C25A5A;
+        --erro-fundo: #3A2320;
+        --erro-texto: #F3B4AA;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--folha);
+      color: var(--grafite);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      padding: 72px 20px 48px;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ---------- Cabeçalho ---------- */
+    h1 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 40px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+    }
+
+    .intro {
+      color: var(--grafite-suave);
+      font-size: 18px;
+      margin: 0 0 40px;
+    }
+
+    /* ---------- Área de upload ---------- */
+    .drop {
+      display: block;
+      background: var(--papel);
+      border: 2px dashed var(--pauta);
+      border-radius: 10px;
+      padding: 36px 28px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .drop:hover,
+    .drop.arrastando {
+      border-color: var(--caneta);
+    }
+
+    .drop.arrastando {
+      background: color-mix(in srgb, var(--caneta) 6%, var(--papel));
+    }
+
+    .drop:focus-within {
+      outline: 3px solid var(--caneta);
+      outline-offset: 3px;
+    }
+
+    /* Input escondido visualmente, mas ainda acessível pelo teclado */
+    .drop input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drop-titulo {
+      display: block;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .drop-dica {
+      color: var(--grafite-suave);
+      font-size: 15px;
+    }
+
+    /* ---------- Botões ---------- */
+    .acoes {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .botao {
+      font-family: var(--sans);
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 28px;
+      background: var(--caneta);
+      color: var(--papel);
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .botao:hover { background: var(--caneta-hover); }
+    .botao:disabled { opacity: 0.55; cursor: wait; }
+
+    .botao:focus-visible,
+    .botao-secundario:focus-visible {
+      outline: 3px solid var(--caneta);
+      outline-offset: 3px;
+    }
+
+    .botao-secundario {
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 500;
+      background: none;
+      border: 1px solid var(--pauta);
+      border-radius: 8px;
+      padding: 8px 16px;
+      color: var(--caneta);
+      cursor: pointer;
+    }
+
+    .botao-secundario:hover { border-color: var(--caneta); }
+
+    /* ---------- Carregando ---------- */
+    .carregando {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .carregando span {
+      font-family: var(--serif);
+      font-size: 17px;
+    }
+
+    .trilho {
+      position: relative;
+      width: 220px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--pauta);
+      overflow: hidden;
+    }
+
+    .trilho::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 40%;
+      height: 100%;
+      border-radius: 3px;
+      background: var(--marca-texto);
+      animation: vai-e-volta 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes vai-e-volta {
+      from { left: 0; }
+      to { left: 60%; }
+    }
+
+    /* ---------- Erro ---------- */
+    .erro {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      background: var(--erro-fundo);
+      color: var(--erro-texto);
+    }
+
+    /* ---------- Resumo (o fichamento) ---------- */
+    .resumo {
+      margin-top: 56px;
+      border-left: 2px solid var(--margem);
+      padding: 4px 0 4px 28px;
+    }
+
+    .resumo-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .resumo-arquivo {
+      color: var(--grafite-suave);
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .resumo-principal {
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.55;
+      margin: 0 0 24px;
+    }
+
+    /* O marca-texto: um gradiente que pinta só a faixa de baixo das letras */
+    .marcado {
+      background-image: linear-gradient(
+        transparent 55%,
+        var(--marca-texto) 55%,
+        var(--marca-texto) 92%,
+        transparent 92%
+      );
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      transition: background-size 0.8s ease-out;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .marcado.ativo { background-size: 100% 100%; }
+
+    .resumo-topicos {
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.7;
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .resumo-topicos li { margin-bottom: 10px; }
+    .resumo-topicos li::marker { color: var(--caneta); }
+
+    [hidden] { display: none !important; }
+
+    /* ---------- Quem prefere menos movimento ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .trilho::after { animation: none; left: 30%; }
+      .marcado { transition: none; }
+    }
+
+    /* ---------- Celular ---------- */
+    @media (max-width: 520px) {
+      body { padding-top: 40px; }
+      h1 { font-size: 32px; }
+      .resumo { padding-left: 18px; }
+      .resumo-principal { font-size: 20px; }
+      .resumo-cabecalho { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Resumidor de PDF</h1>
+    <p class="intro">Mande o material da aula e receba os pontos principais.</p>
+
+    <form id="form">
+      <label class="drop" id="drop">
+        <input type="file" id="arquivo" accept="application/pdf,.pdf">
+        <span class="drop-titulo" id="drop-titulo">Arraste o PDF aqui</span>
+        <span class="drop-dica" id="drop-dica">ou clique para escolher um arquivo</span>
+      </label>
+
+      <div class="acoes">
+        <button type="submit" class="botao" id="botao">Resumir</button>
+        <div class="carregando" id="carregando" hidden aria-live="polite">
+          <span>Lendo o seu PDF...</span>
+          <div class="trilho"></div>
+        </div>
+      </div>
+    </form>
+
+    <div class="erro" id="erro" role="alert" hidden></div>
+
+    <section class="resumo" id="resumo" hidden aria-live="polite">
+      <div class="resumo-cabecalho">
+        <span class="resumo-arquivo" id="resumo-arquivo"></span>
+        <button type="button" class="botao-secundario" id="copiar">Copiar resumo</button>
+      </div>
+      <p class="resumo-principal"><span class="marcado" id="principal"></span></p>
+      <ul class="resumo-topicos" id="topicos"></ul>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("form");
+    const drop = document.getElementById("drop");
+    const input = document.getElementById("arquivo");
+    const dropTitulo = document.getElementById("drop-titulo");
+    const dropDica = document.getElementById("drop-dica");
+    const botao = document.getElementById("botao");
+    const carregando = document.getElementById("carregando");
+    const erro = document.getElementById("erro");
+    const resumo = document.getElementById("resumo");
+    const resumoArquivo = document.getElementById("resumo-arquivo");
+    const principal = document.getElementById("principal");
+    const topicos = document.getElementById("topicos");
+    const copiar = document.getElementById("copiar");
+
+    let arquivoEscolhido = null;
+    let textoDoResumo = "";
+
+    // ---------- Escolher arquivo (clique ou arrastar) ----------
+    function escolherArquivo(arquivo) {
+      if (!arquivo) return;
+      if (arquivo.type !== "application/pdf" && !arquivo.name.toLowerCase().endsWith(".pdf")) {
+        mostrarErro("Esse arquivo não é um PDF. Escolha um arquivo .pdf.");
+        return;
+      }
+      arquivoEscolhido = arquivo;
+      erro.hidden = true;
+      dropTitulo.textContent = arquivo.name;
+      dropDica.textContent = "Clique ou arraste outro PDF para trocar";
+    }
+
+    input.addEventListener("change", () => escolherArquivo(input.files[0]));
+
+    drop.addEventListener("dragover", (evento) => {
+      evento.preventDefault(); // sem isso o navegador abre o PDF em vez de soltar aqui
+      drop.classList.add("arrastando");
+    });
+
+    drop.addEventListener("dragleave", () => drop.classList.remove("arrastando"));
+
+    drop.addEventListener("drop", (evento) => {
+      evento.preventDefault();
+      drop.classList.remove("arrastando");
+      escolherArquivo(evento.dataTransfer.files[0]);
+    });
+
+    // ---------- Mensagens ----------
+    function mostrarErro(mensagem) {
+      erro.textContent = mensagem;
+      erro.hidden = false;
+    }
+
+    function carregar(ativo) {
+      botao.disabled = ativo;
+      carregando.hidden = !ativo;
+    }
+
+    // ---------- Separar a frase principal dos tópicos ----------
+    function mostrarResumo(texto, nomeDoArquivo) {
+      const linhas = texto.split("\n").map((linha) => linha.trim()).filter(Boolean);
+      const frases = linhas.filter((linha) => !linha.startsWith("- "));
+      const itens = linhas.filter((linha) => linha.startsWith("- "));
+
+      resumoArquivo.textContent = `Resumo de ${nomeDoArquivo}`;
+      principal.textContent = frases.join(" ");
+
+      topicos.replaceChildren();
+      for (const item of itens) {
+        const li = document.createElement("li");
+        li.textContent = item.slice(2); // tira o "- " do começo
+        topicos.append(li);
+      }
+
+      principal.classList.remove("ativo");
+      resumo.hidden = false;
+      resumo.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => principal.classList.add("ativo"), 300);
+    }
+
+    // ---------- Enviar para a API ----------
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      erro.hidden = true;
+
+      if (!arquivoEscolhido) {
+        mostrarErro("Escolha um PDF antes de resumir.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", arquivoEscolhido);
+
+      carregar(true);
+      try {
+        const resposta = await fetch("/summarize", { method: "POST", body: formData });
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+          mostrarErro(dados.detail || "Não foi possível resumir este PDF. Tente outro arquivo.");
+          return;
+        }
+
+        textoDoResumo = dados.summary;
+        mostrarResumo(dados.summary, arquivoEscolhido.name);
+      } catch {
+        mostrarErro("Não foi possível falar com o servidor. Confira se ele está rodando.");
+      } finally {
+        carregar(false);
+      }
+    });
+
+    // ---------- Copiar ----------
+    copiar.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(textoDoResumo);
+        copiar.textContent = "Copiado";
+        setTimeout(() => (copiar.textContent = "Copiar resumo"), 2000);
+      } catch {
+        mostrarErro("Não foi possível copiar. Selecione o texto e copie manualmente.");
+      }
+    });
+  </script>
+</body>
+</html>
